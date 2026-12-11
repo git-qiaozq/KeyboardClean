@@ -179,4 +179,23 @@ struct CleanToolCoreTests {
         #expect(reloaded.autoUnlock == .twoMinutes)
         #expect(reloaded.lockOnLaunch == true)
     }
+
+    @Test("HID 底层按键抑制规则正确屏蔽中/英键与地球键，并在恢复时保留用户原有修饰键映射")
+    func hidMappingRuleBuilderPreservesCustomRulesAndSuppressesCapsLock() {
+        let customRule: [String: UInt64] = [
+            HIDMappingRuleBuilder.srcKey: 0x7_0000_00E6, // Right Option
+            HIDMappingRuleBuilder.dstKey: 0x7_0000_00E4  // Right Control
+        ]
+
+        let merged = HIDMappingRuleBuilder.buildSuppressedMapping(existing: [customRule])
+        #expect(merged.count == 1 + HIDMappingRuleBuilder.suppressedSourceUsages.count)
+        #expect(merged.contains { $0 == customRule })
+        #expect(merged.contains {
+            $0[HIDMappingRuleBuilder.srcKey] == 0x7_0000_0039 &&
+            $0[HIDMappingRuleBuilder.dstKey] == HIDMappingRuleBuilder.inertSinkUsage
+        })
+
+        let stripped = HIDMappingRuleBuilder.stripTemporarySuppressionRules(from: merged)
+        #expect(stripped == [customRule])
+    }
 }

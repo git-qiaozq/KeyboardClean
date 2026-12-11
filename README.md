@@ -4,7 +4,7 @@
 
 ## 核心特性
 
-1. **全键盘与实体功能键锁定**：通过 `CGEventTap` 彻底拦截内置及外接键盘的全部字符键、修饰键（`⌘/⌥/⌃/⇧/fn`）与顶部实体功能键（亮度、音量、媒体播放等）。
+1. **全键盘、功能键与 `中/英` 指示灯彻底锁定**：结合 `IOHIDEventSystem` 底层按键重映射与 `CGEventTap` 事件拦截，彻底屏蔽内置、外接及虚拟键盘的全部字符键、修饰键（`⌘/⌥/⌃/⇧/fn`）、顶部实体功能键（亮度、音量、媒体等）以及 **`中/英`（Caps Lock 及其绿色物理指示灯）** 和 **`🌐/fn` 地球键**，解锁或退出时无损恢复。
 2. **PROLED XDR 触控屏专项锁定（macOS 27 原生适配）**：
    - 基于 `NSScreen.touchCapabilities` 自动识别多点触控屏；
    - 启用 macOS 27 `NSApplication.PresentationOptions.disableScreenCornerInteractions`（配合隐藏程序坞与菜单栏），擦拭屏幕四角与边缘不触发系统手势；

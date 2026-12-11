@@ -38,15 +38,18 @@ final class AppLifecycleDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         AppRuntimeState.coordinator.unlockSession()
+        HIDSpecialKeySuppressor.emergencyStripAllTemporaryRules()
         CGAssociateMouseAndMouseCursorPosition(1)
     }
 
     private func installSignalFailsafes() {
         signal(SIGTERM) { _ in
+            HIDSpecialKeySuppressor.emergencyStripAllTemporaryRules()
             CGAssociateMouseAndMouseCursorPosition(1)
             _exit(0)
         }
         signal(SIGINT) { _ in
+            HIDSpecialKeySuppressor.emergencyStripAllTemporaryRules()
             CGAssociateMouseAndMouseCursorPosition(1)
             _exit(0)
         }

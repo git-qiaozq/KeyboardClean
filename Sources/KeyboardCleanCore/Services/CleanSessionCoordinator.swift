@@ -9,6 +9,7 @@ public final class CleanSessionCoordinator: ObservableObject {
     public let holdDetector: HoldToUnlockDetector
 
     private let interceptor = InputInterceptor()
+    private let hidSuppressor = HIDSpecialKeySuppressor()
     private let overlayManager = ProLEDOverlayManager()
     private let sleepPreventer = DisplaySleepPreventer()
 
@@ -70,6 +71,7 @@ public final class CleanSessionCoordinator: ObservableObject {
     public func handleAppLaunchIfNeeded() {
         guard !didHandleInitialLaunch else { return }
         didHandleInitialLaunch = true
+        hidSuppressor.recoverFromUncleanShutdownIfNeeded()
         refreshSystemStatus()
 
         guard preferences.lockOnLaunch else { return }
@@ -113,6 +115,7 @@ public final class CleanSessionCoordinator: ObservableObject {
             break
         }
 
+        hidSuppressor.engage()
         sleepPreventer.acquire()
         isLocked = true
 
@@ -132,6 +135,7 @@ public final class CleanSessionCoordinator: ObservableObject {
     public func unlockSession() {
         stopSecondTicker()
         holdDetector.reset()
+        hidSuppressor.restore()
         interceptor.stop()
         overlayManager.dismiss()
         sleepPreventer.release()
